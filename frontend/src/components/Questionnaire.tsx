@@ -120,7 +120,7 @@ export default function Questionnaire(){
       </li>)}</ol>
     </aside>
     <div>
-      {failure&&<div className="notice">После сохранения анкеты сервис покажет, что происходит при сбое связи с банком.</div>}
+      {failure&&<div className="notice">После первого запроса ответы сохранятся. Чтобы получить разбор, нажмите «Повторить запрос».</div>}
       <form className="panel form-panel" onSubmit={submit} noValidate>
         <div className="step-marker">Шаг {step+1} из 5</div>
         <div className="bar"><span style={{width:(step+1)*20+'%'}}/></div>
@@ -146,7 +146,7 @@ export default function Questionnaire(){
           <div className="row"><h3>{s.name}</h3><button type="button" className="icon-btn" disabled={sending} onClick={()=>{setEditing(true);go(i)}} aria-label={'Изменить раздел «'+s.name+'»'}><Pencil size={17}/></button></div>
           <dl>{s.keys.filter(k=>k!=='days'||answers.late==='yes').map(k=><div key={k}><dt>{fields[k]}</dt><dd>{displayed(answers,k)}</dd></div>)}</dl>
         </section>)}</div>}
-        {last&&<p className="form-note">Анкета сохранится в «Моих разборах». Мы передадим ответы учебной модели. В банк они не поступят.</p>}
+        {last&&<p className="form-note">Анкета сохранится в «Моих разборах».</p>}
         {issue&&<p role="alert" className="notice">{issue}</p>}
         <div className="row bottom-actions">
           {step>0?<button type="button" className="btn secondary" disabled={sending} onClick={()=>{go(editing?4:step-1);setEditing(false)}}>Назад</button>:<button className="plain" type="button" onClick={fill}><FilePenLine size={17}/>Заполнить примером</button>}

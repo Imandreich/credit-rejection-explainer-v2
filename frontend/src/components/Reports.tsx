@@ -71,10 +71,10 @@ function Offline({entry,example,onSuccess}:{entry:Entry,example:boolean,onSucces
   return <main className="wrap content error-page">
     <div className="panel center">
       <CloudOff size={54} strokeWidth={1.5}/>
-      <div className="kicker">{example?'Пример заявки':'Заявка'} № {entry.number}</div>
-      <h1>{entry.status==='pending'?'Разбор не завершён':'Нет связи с банком'}</h1>
-      <p>{entry.status==='pending'?'Ответы сохранены. Повторите запрос, чтобы завершить разбор.':example?'В этом примере API Сбера временно недоступен. Ответы остались в анкете. Повторите запрос, чтобы увидеть готовый разбор.':'API Сбера временно недоступен. Анкета сохранена, заполнять её заново не нужно.'}</p>
-      {entry.status==='unavailable'&&<small>Учебная имитация сбоя. Данные в банк не отправлялись.</small>}
+      <div className="kicker">Анкета № {entry.number}</div>
+      <h1>{entry.status==='pending'?'Разбор не завершён':'Ошибка связи'}</h1>
+      <p>{example?'Повторите запрос, чтобы открыть разбор.':'Ответы сохранены. Повторите запрос, чтобы завершить разбор.'}</p>
+
       {error&&<p role="alert">Сервис пока недоступен. Попробуйте позже.</p>}
       <div className="actions">
         <button className="btn primary" onClick={retry} disabled={waiting}>{waiting?<LoaderCircle className="rotate" size={18}/>:<RefreshCw size={17}/>}Повторить запрос</button>
@@ -89,11 +89,11 @@ function describe(key:string,a:Answers) {
   const part=(n:number)=>a.income ? 'Это около '+fmt(n*100/a.income)+'% ежемесячного дохода.' : 'В анкете нет дохода, с которым можно сравнить эту сумму.'
   switch(key){
     case 'principal': return ['Сумма и срок кредита','Если разделить '+money(a.amount)+' на '+a.term+' мес., получится '+money(a.amount/a.term)+' в месяц без процентов. '+part(a.amount/a.term)]
-    case 'loans': return ['Действующие кредиты','Вы платите по кредитам '+money(a.loans)+' в месяц. '+part(a.loans)+' Модель учитывает их вместе с новым кредитом.']
+    case 'loans': return ['Действующие кредиты','Вы платите по кредитам '+money(a.loans)+' в месяц. '+part(a.loans)+' Эти платежи учитываются вместе с новым кредитом.']
     case 'expenses': return ['Обязательные расходы','Вы указали '+money(a.expenses)+' в месяц. '+part(a.expenses)+' Чем больше эта доля, тем меньше остаётся на новый платёж.']
-    case 'cards': return ['Долг по кредитным картам','Задолженность по картам составляет '+money(a.cards)+'. Модель учитывает её отдельно от регулярных платежей.']
-    case 'late': return ['Просрочки по кредитам','Самая долгая просрочка за два года составила '+a.days+' дн. Чем дольше задержка платежа, тем сильнее её влияние на оценку модели.']
-    default:return ['Стаж на текущей работе','В анкете указан стаж '+a.tenure+' мес. В этой модели небольшой стаж повышает оценку нагрузки.']
+    case 'cards': return ['Долг по кредитным картам','Задолженность по картам составляет '+money(a.cards)+'. Она учитывается отдельно от регулярных платежей.']
+    case 'late': return ['Просрочки по кредитам','Самая долгая просрочка за два года составила '+a.days+' дн. Чем дольше задержка платежа, тем сильнее она влияет на результат.']
+    default:return ['Стаж на текущей работе','В анкете указан стаж '+a.tenure+' мес. При коротком стаже расчётная нагрузка выше.']
   }
 }
 function Ready({entry,example}:{entry:Entry,example:boolean}){
@@ -101,9 +101,9 @@ function Ready({entry,example}:{entry:Entry,example:boolean}){
   const a=entry.answers
   const result=entry.result!
   const lead={
-    high:'По оценке модели, нагрузка на бюджет высокая. Вот что повлияло на результат.',
-    medium:'Модель оценила нагрузку как умеренную. Посмотрите, из чего сложилась оценка.',
-    low:'Модель оценила нагрузку как низкую. Выраженных причин для отказа по этим данным она не нашла.'
+    high:'По вашим ответам нагрузка на бюджет высокая. Ниже перечислены основные факторы.',
+    medium:'По вашим ответам нагрузка на бюджет умеренная. Посмотрите, из чего сложилась оценка.',
+    low:'По вашим ответам нагрузка на бюджет низкая.'
   }
   const main=result.factors.filter(x=>x.contribution>0.005).slice(0,3)
   return <main className="wrap content result-page">
@@ -116,12 +116,12 @@ function Ready({entry,example}:{entry:Entry,example:boolean}){
           const [name,desc]=describe(key,a)
           return <section key={key}><h2>{name}</h2><p>{desc}</p></section>
         })}
-        {a.late==='unknown'&&<p className="unknown">Вы не уверены, были ли просрочки. Модель не учитывала их при расчёте.</p>}
-        <p className="fine-print">Это вывод учебной модели. Только банк может объяснить своё решение. <a className="text-link" href="/kak-eto-rabotaet">Как работает разбор</a></p>
+        {a.late==='unknown'&&<p className="unknown">Вы выбрали «Не знаю», поэтому просрочки не влияют на оценку.</p>}
+        <p className="fine-print"><a className="text-link" href="/kak-eto-rabotaet">Как работает разбор</a></p>
       </div>
       <aside className="panel summary">
         <h3>Анкета № {entry.number}</h3>
-        <p>{entry.createdAt?date(entry.createdAt):'Вымышленные данные'}</p>
+        {entry.createdAt&&<p>{date(entry.createdAt)}</p>}
         <dl>
           <div><dt>Сумма кредита</dt><dd>{money(a.amount)}</dd></div>
           <div><dt>Срок</dt><dd>{a.term} мес.</dd></div>

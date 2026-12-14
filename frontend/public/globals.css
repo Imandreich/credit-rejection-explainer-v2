@@ -51,7 +51,7 @@ nav a[aria-current]:after{content:"";position:absolute;height:2px;bottom:4px;bac
 .secondary:hover:not(:disabled){border-color:#82989c;background:#ffffffa8}
 .btn:disabled{opacity:.6}
 .meta{gap:18px;color:var(--muted);font-size:.94rem;letter-spacing:-.014em;margin-top:24px}
-.meta i{height:15px;width:1px;background:#c5ccd0}
+
 .meta>span{gap:8px}
 .meta svg{width:18px;height:18px}
 .section-title,.row{justify-content:space-between;gap:16px}

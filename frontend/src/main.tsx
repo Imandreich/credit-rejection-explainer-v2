@@ -28,7 +28,7 @@ const routes:Record<string,[Screen,string]>={
   ],
   "/primer/sboy": [
     "failure",
-    "Ошибка связи с банком — неясно"
+    "Ошибка связи — неясно"
   ]
 }
 const [screen,title]=routes[location.pathname.replace(/\/$/,'')||'/']||routes['/']
