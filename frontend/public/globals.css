@@ -113,8 +113,6 @@ footer a:last-child:hover{color:var(--deep)}
 .progress button span{display:grid;place-items:center;font-size:.92rem;width:35px;height:35px;border:1px solid var(--line);border-radius:100%}
 .progress .current span{background:var(--accent);color:white;border-color:transparent}
 .progress .done span{background:#dff1ed;border-color:transparent;color:var(--deep)}
-.safe{display:flex;gap:11px;max-width:300px;border-top:1px solid var(--line);padding-top:24px;font-size:.93rem;color:var(--muted)}
-.safe svg{color:var(--accent)}
 .form-panel{padding:clamp(29px,3vw,46px)}
 .form-panel h2{outline:none;margin-top:17px}
 .form-panel>p{margin:12px 0 30px}
@@ -188,7 +186,6 @@ dd{color:var(--ink);font-weight:520;white-space:nowrap}
 .summary .btn,.summary .plain{width:100%;justify-content:center;margin-top:20px}
 .result-page>.actions{margin-top:36px;gap:28px}
 .archive .actions{gap:26px}
-.mobile-hint{display:none}
 @media(min-width:1650px){.hero{padding-block:125px}}
 @media(max-width:1180px){
   .wrap{width:89%}
@@ -238,8 +235,7 @@ dd{color:var(--ink);font-weight:520;white-space:nowrap}
   .questions{grid-template-columns:1fr;gap:25px}
   .questions h2{max-width:none}
   .questionnaire{display:block;max-width:650px}
-  .progress ol,.safe{display:none}
-  .mobile-hint{display:inline}
+  .progress ol{display:none}
   .archive .actions{gap:17px}
   .archive .btn{min-height:44px;font-size:.95rem}
   .progress h1{margin-bottom:26px}
@@ -253,8 +249,6 @@ dd{color:var(--ink);font-weight:520;white-space:nowrap}
   .content{padding-block:35px 65px}
   .summary h3{font-size:1.3rem}
   .summary dl{font-size:1rem}
-  footer .wrap{display:grid;gap:16px;grid-template-columns:1fr auto}
-  footer p{grid-row:2;grid-column:1/-1}
 }
 @media(max-width:720px){
   .site.home{background:radial-gradient(ellipse 75% 290px at 64% 530px,#f9eddb,transparent),linear-gradient(to bottom,#f5f7fa,#fafbfc)}

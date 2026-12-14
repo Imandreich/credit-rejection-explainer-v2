@@ -1,6 +1,6 @@
 'use client'
 import {useEffect, useRef, useState} from 'react'
-import {Check, FilePenLine, LoaderCircle, Pencil, ShieldCheck} from 'lucide-react'
+import {Check, FilePenLine, LoaderCircle, Pencil} from 'lucide-react'
 import {choices, sample, validate} from '../../lib/schema.mjs'
 import {displayed, fields, request} from '../../lib/client'
 import type {Answers, Entry} from '../../lib/types'
@@ -118,7 +118,6 @@ export default function Questionnaire(){
       <ol>{sections.map((s,i)=><li key={s.name} className={i===step?'current':i<step?'done':''}>
         <button type="button" disabled={sending||i>=step} aria-current={i===step?'step':undefined} onClick={()=>{setEditing(false);go(i)}}><span>{i<step?<Check size={17}/>:i+1}</span>{s.name}</button>
       </li>)}</ol>
-      <p className="safe"><ShieldCheck size={21}/>Используйте вымышленные суммы. Личные данные не нужны.</p>
     </aside>
     <div>
       {failure&&<div className="notice">После сохранения анкеты сервис покажет, что происходит при сбое связи с банком.</div>}
@@ -126,7 +125,7 @@ export default function Questionnaire(){
         <div className="step-marker">Шаг {step+1} из 5</div>
         <div className="bar"><span style={{width:(step+1)*20+'%'}}/></div>
         <h2 tabIndex={-1} ref={title}>{part.name}</h2>
-        <p>{part.intro}{step===0&&<span className="mobile-hint"> Используйте вымышленные суммы.</span>}</p>
+        <p>{part.intro}</p>
         {part.keys.map(k=>{
           if(k==='days' && values.late!=='yes')return null
           if(k==='late')return <fieldset key={k} className="field">

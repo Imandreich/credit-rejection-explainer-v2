@@ -101,6 +101,6 @@ export default function Portal({screen}:{screen:Screen}){
   return <div className={'site '+screen}>
     <Header screen={screen}/>
     {screen==='home'?<Home/>:screen==='guide'?<Guide/>:screen==='form'?<Questionnaire/>:screen==='history'?<Reports/>:<Report screen={screen}/>}
-    <footer><div className="wrap"><Brand/><p>Учебный проект. Сервис не выдаёт кредиты и не связан с банками.</p><a href="/kak-eto-rabotaet">О сервисе</a></div></footer>
+    <footer><div className="wrap"><Brand/><a href="/kak-eto-rabotaet">О сервисе</a></div></footer>
   </div>
 }
