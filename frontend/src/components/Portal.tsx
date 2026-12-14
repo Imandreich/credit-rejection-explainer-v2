@@ -47,7 +47,7 @@ function Home(){
         </div>
         <div className="meta"><span><Clock3/>2–3 минуты</span></div>
       </div>
-      <div className="art"><img src="/orchard.webp" alt="" width="1536" height="1024" fetchPriority="high"/></div>
+      <div className="art"><img src="/apple-tree.jpg" alt="" width="1052" height="1401" fetchPriority="high"/></div>
     </div>
     <section className="wrap process">
       <div className="section-title"><h2>Как это работает</h2><a className="text-link" href="/kak-eto-rabotaet">Как устроен расчёт</a></div>

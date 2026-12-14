@@ -7,7 +7,7 @@ const read=file=>readFile(file,'utf8')
 const uri=async (filename,mime)=>'data:'+mime+';base64,'+(await readFile('public/'+filename)).toString('base64')
 const assets={
   '/favicon.svg':await uri('favicon.svg','image/svg+xml'),
-  '/orchard.webp':await uri('orchard.webp','image/webp'),
+  '/apple-tree.jpg':await uri('apple-tree.jpg','image/jpeg'),
   '/steps.webp':await uri('steps.webp','image/webp'),
   '/onest.ttf':await uri('onest.ttf','font/ttf')
 }
@@ -44,7 +44,7 @@ const code=await esbuild.build({
       .replaceAll("location.replace('/","location.replace('#/")
       .replaceAll('new URLSearchParams(location.search)',"new URLSearchParams(location.hash.split('?')[1]||'')")
       .replaceAll('/favicon.svg',assets['/favicon.svg'])
-      .replaceAll('/orchard.webp',assets['/orchard.webp'])
+      .replaceAll('/apple-tree.jpg',assets['/apple-tree.jpg'])
       .replaceAll('Ответы сохраняются в файле JSON.', 'Ответы хранятся в этом браузере. Скачайте JSON, чтобы перенести их на другое устройство.')
       .replaceAll('Анкета сохранится в «Моих разборах».','Анкета сохранится в «Моих разборах» в этом браузере.')
     return {loader:'tsx',contents}

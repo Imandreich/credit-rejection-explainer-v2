@@ -34,7 +34,7 @@ const origin='http://127.0.0.1:'+port
 const routes=new Set(["/","/anketa","/kak-eto-rabotaet","/moi-razbory","/razbor","/primer","/primer/sboy"])
 const publicDir=join(root,'public')
 const files=new Set(await readdir(publicDir))
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.ttf':'font/ttf','.webp':'image/webp','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8'}
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.ttf':'font/ttf','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8'}
 const app=createServer(async (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Cache-Control','no-store')
