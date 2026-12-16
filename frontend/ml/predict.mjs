@@ -1,10 +1,13 @@
-import params from './weights.mjs'
-import { features } from '../lib/features.mjs'
+import legacyParams from './legacy-weights.mjs'
+import currentParams from './weights.mjs'
+import { features, legacyFeatures } from '../lib/features.mjs'
 
 // The UI shows the largest contributions to the linear predictor, never an
 // approval probability. The feature vector is kept with each example for reuse.
 export function predict(answers) {
-  const vector = features(answers)
+  const legacy = 'term' in answers
+  const params = legacy ? legacyParams : currentParams
+  const vector = legacy ? legacyFeatures(answers) : features(answers)
   const factors = Object.entries(vector).map(([key,v])=>({
     key, contribution: +(params.weights[key] * v).toFixed(6)
   })).sort((a,b)=>b.contribution-a.contribution)

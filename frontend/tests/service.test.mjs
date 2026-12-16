@@ -28,7 +28,7 @@ test('first write contains answers, second contains actual model output',async()
   assert.deepEqual(saved.result,predict(sample))
   assert.deepEqual(saved,files.get(id))
   assert.equal((await post({id,answers:sample})).status,200)
-  assert.equal((await post({id,answers:{...sample,term:9}})).status,409)
+  assert.equal((await post({id,answers:{...sample,payment:9}})).status,409)
   assert.equal(writes.length,2)
 })
 test('unavailable API returns 503, retry completes one saved report',async()=>{
@@ -46,17 +46,33 @@ test('unavailable API returns 503, retry completes one saved report',async()=>{
   assert.deepEqual(await (await get('?id='+id)).json(),answer)
   assert.equal((await (await get()).json()).length,1)
 })
-test('required fields, units, unknown and conditional arrears',async()=>{
+test('five required fields and strict type validation',async()=>{
   const {post,files}=fixture()
-  for (const change of [{days:null},{days:750},{term:0},{expenses:-100},{income:null},{loans:2.1},{cards:''},{tenure:-1},{amount:0},{late:'maybe'}]){
+  for (const change of [...Object.keys(sample).map(k=>({[k]:null})),{income:-1},{tenure:1.2},{tenure:-1},{amount:0},{payment:0},{payment:3.5},{name_contract_type:'other'}]){
     assert.equal((await post({id:crypto.randomUUID(),answers:{...sample,...change}})).status,422)
   }
   assert.equal(files.size,0)
-  for(const late of ['no','unknown']){
-    const entry=await (await post({id:crypto.randomUUID(),answers:{...sample,late,loans:0,cards:0}})).json()
-    assert.equal(entry.answers.days,null)
-    assert.equal(entry.result.features.late,0)
-  }
+})
+test('revolving limit stored without legacy or extra fields',async()=>{
+  const {post,get}=fixture()
+  const answers={...sample,name_contract_type:'Revolving loans',tenure:0}
+  const saved=await (await post({id:crypto.randomUUID(),answers:{...answers,term:24,loans:999}})).json()
+  assert.equal(saved.schemaVersion,2)
+  assert.deepEqual(saved.answers,answers)
+  assert.deepEqual(saved.result,predict(answers))
+  const [item]=await (await get()).json()
+  assert.equal(item.name_contract_type,answers.name_contract_type)
+  assert.equal(item.amount,answers.amount)
+  assert.ok(!('term' in item))
+})
+test('old saved reports still support retry',async()=>{
+  const {files,post}=fixture()
+  const id=crypto.randomUUID()
+  const answers={amount:500000,term:24,tenure:5,loans:10,cards:0,income:90000,late:'no',days:null,expenses:2000}
+  files.set(id,{id,schemaVersion:1,answers,status:'unavailable'})
+  const saved=await (await post({id,retry:true})).json()
+  assert.equal(saved.result.model,'budget-logit-1')
+  assert.deepEqual(saved.answers,answers)
 })
 test('examples never write, owner scope required for personal reports',async()=>{
   const {get,files}=fixture()
@@ -67,7 +83,11 @@ test('examples never write, owner scope required for personal reports',async()=>
   assert.equal(files.size,0)
 })
 test('model produces different results for different answers',()=>{
-  const low = predict({...sample,amount:50000,term:48,income:170000,late:'no',cards:0,loans:0,tenure:120})
+  const low = predict({...sample,amount:50000,payment:4000,income:170000,tenure:120})
   assert.equal(low.level,'low')
   assert.equal(predict(sample).level,'high')
+  for(const field of ['income','amount','payment','tenure']){
+    assert.notEqual(predict({...sample,[field]:1}).score,predict(sample).score)
+  }
+  assert.deepEqual(predict({...sample,name_contract_type:'Revolving loans'}),predict(sample))
 })

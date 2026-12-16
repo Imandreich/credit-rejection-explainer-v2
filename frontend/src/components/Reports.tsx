@@ -1,8 +1,8 @@
 'use client'
 import {useEffect, useState} from 'react'
-import {CircleCheck, CloudOff, Download, History, LoaderCircle, Pencil, RefreshCw, FileText, Plus} from 'lucide-react'
-import type {Answers,Entry,HistoryItem,Screen} from '../../lib/types'
-import {saveCsv, fmt, date, money, request, download, displayed, fields} from '../../lib/client'
+import {CircleCheck, CloudOff, Download, History, LoaderCircle, Pencil, RefreshCw, FileText} from 'lucide-react'
+import type {Answers,Entry,HistoryItem,LegacyAnswers,Screen} from '../../lib/types'
+import {saveCsv, fmt, date, money, request, download, displayed, draftName, label, sections} from '../../lib/client'
 
 function Loading(){return <main className="wrap content center" role="status"><LoaderCircle className="rotate"/>Загружаем данные…</main>}
 function Unreachable({missing}:{missing?:boolean}){
@@ -41,16 +41,18 @@ export function Reports(){
       <p>После отправки анкеты вы сможете вернуться к результату и скачать ответы в файле JSON.</p>
       <a className="btn primary" href="/anketa">Заполнить анкету</a>
     </div>:<div className="panel records">{list.map(item=><a href={'/razbor?id='+encodeURIComponent(item.id)} key={item.id}>
-      <FileText size={23}/><div><strong>{money(item.amount)} на {item.term} мес.</strong><p>№ {item.number} · {date(item.createdAt!)}</p></div>
+      <FileText size={23}/><div><strong>{item.term?money(item.amount)+' на '+item.term+' мес.':(item.name_contract_type==='Revolving loans'?'Лимит ':'Кредит ')+money(item.amount)}</strong><p>№ {item.number} · {date(item.createdAt!)}</p></div>
       <span className={item.status==='ready'?'good':'warn'}>{item.status==='ready'?<><CircleCheck size={18}/>Разбор готов</>:'Повторить запрос'}</span>
     </a>)}</div>}
   </main>
 }
 
 function edit(entry:Entry) {
-  const values=Object.fromEntries(Object.entries(entry.answers).map(([k,v])=>[k,String(v??'')]))
+  const a=entry.answers
+  const draft='term' in a ? {income:a.income,tenure:a.tenure,amount:a.amount} : a
+  const values=Object.fromEntries(Object.entries(draft).map(([k,v])=>[k,String(v??'')]))
   try {
-    sessionStorage.setItem('neyasno.draft.1',JSON.stringify({values,step:4}))
+    sessionStorage.setItem(draftName,JSON.stringify({values,step:'term' in a?0:sections.length}))
   } catch { return false }
   location.assign('/anketa')
   return true
@@ -85,7 +87,19 @@ function Offline({entry,example,onSuccess}:{entry:Entry,example:boolean,onSucces
   </main>
 }
 
-function describe(key:string,a:Answers) {
+function describe(key:string,a:Answers|LegacyAnswers) {
+  if('name_contract_type' in a){
+    if(key==='payment'){
+      const share=a.income ? ' Это '+new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:1}).format(a.payment/a.income)+' от указанного дохода.' : ' В заявке указан нулевой доход.'
+      return ['Ежемесячный платёж','По предварительному расчёту банка платёж составил бы '+money(a.payment)+' в месяц.'+share]
+    }
+    if(key==='amount'){
+      const title=label(a,'amount')
+      const comparison=a.income?' В расчёте эта сумма сравнивается с доходом за год ('+money(a.income*12)+').':''
+      return [title,'В заявке вы указали '+(a.name_contract_type==='Revolving loans'?'лимит ':'сумму ')+money(a.amount)+'.'+comparison]
+    }
+    return ['Стаж на последнем месте работы','На дату подачи заявки ваш стаж составлял '+a.tenure+' мес. Чем меньше стаж, тем сильнее он влияет на оценку.']
+  }
   const part=(n:number)=>a.income ? 'Это около '+fmt(n*100/a.income)+'% ежемесячного дохода.' : 'В анкете нет дохода, с которым можно сравнить эту сумму.'
   switch(key){
     case 'principal': return ['Сумма и срок кредита','Если разделить '+money(a.amount)+' на '+a.term+' мес., получится '+money(a.amount/a.term)+' в месяц без процентов. '+part(a.amount/a.term)]
@@ -105,7 +119,7 @@ function Ready({entry,example}:{entry:Entry,example:boolean}){
     medium:'По вашим ответам нагрузка на бюджет умеренная. Посмотрите, из чего сложилась оценка.',
     low:'По вашим ответам нагрузка на бюджет низкая.'
   }
-  const main=result.factors.filter(x=>x.contribution>0.005).slice(0,3)
+  const main=result.factors.filter(x=>x.contribution>0.005 || x.key==='payment' || x.key==='amount').slice(0,3)
   return <main className="wrap content result-page">
     <div className="good"><CircleCheck size={20}/>{example?'Пример разбора':'Анкета сохранена'}</div>
     <h1>Разбор готов</h1>
@@ -116,20 +130,22 @@ function Ready({entry,example}:{entry:Entry,example:boolean}){
           const [name,desc]=describe(key,a)
           return <section key={key}><h2>{name}</h2><p>{desc}</p></section>
         })}
-        {a.late==='unknown'&&<p className="unknown">Вы выбрали «Не знаю», поэтому просрочки не влияют на оценку.</p>}
+        {'late' in a&&a.late==='unknown'&&<p className="unknown">Вы выбрали «Не знаю», поэтому просрочки не влияют на оценку.</p>}
         <p className="fine-print"><a className="text-link" href="/kak-eto-rabotaet">Как работает разбор</a></p>
       </div>
       <aside className="panel summary">
         <h3>Анкета № {entry.number}</h3>
         {entry.createdAt&&<p>{date(entry.createdAt)}</p>}
-        <dl>
+        {'term' in a?<dl>
           <div><dt>Сумма кредита</dt><dd>{money(a.amount)}</dd></div>
           <div><dt>Срок</dt><dd>{a.term} мес.</dd></div>
           <div><dt>Доход в месяц</dt><dd>{money(a.income)}</dd></div>
-        </dl>
-        <details><summary>Остальные ответы<Plus size={18}/></summary><dl>
-          {(['expenses','loans','cards','late','days','tenure'] as const).filter(k=>k!=='days'||a.late==='yes').map(k=><div key={k}><dt>{fields[k]}</dt><dd>{displayed(a,k)}</dd></div>)}
-        </dl></details>
+          <div><dt>Стаж</dt><dd>{a.tenure} мес.</dd></div>
+          <div><dt>Расходы</dt><dd>{money(a.expenses)}</dd></div>
+          <div><dt>Платежи по кредитам</dt><dd>{money(a.loans)}</dd></div>
+          <div><dt>Долг по картам</dt><dd>{money(a.cards)}</dd></div>
+          <div><dt>Просрочки</dt><dd>{a.late==='yes'?a.days+' дн.':a.late==='no'?'Нет':'Не знаю'}</dd></div>
+        </dl>:<dl>{sections.flatMap(s=>s.keys).map(k=><div key={k} className={k==='name_contract_type'?'product-row':undefined}><dt>{label(a,k)}</dt><dd>{displayed(a,k)}</dd></div>)}</dl>}
         <button className="btn primary" onClick={()=>{if(!edit(entry))setUnavailable(true)}}><Pencil size={17}/>Изменить ответы</button>
         {unavailable&&<p role="alert">Включите хранение данных в браузере для переноса ответов.</p>}
         <button className="plain" onClick={()=>download(entry)}><Download size={17}/>Скачать JSON</button>

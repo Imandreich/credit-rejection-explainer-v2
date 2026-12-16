@@ -6,7 +6,8 @@ const json = (body,status=200) => Response.json(body,{status,headers:{
   'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff'
 }})
 export const summary = ({id,number,createdAt,status,answers}) => ({
-  id,number,createdAt,status,amount:answers.amount,term:answers.term
+  id,number,createdAt,status,amount:answers.amount,
+  ...('term' in answers ? {term:answers.term} : {name_contract_type:answers.name_contract_type})
 })
 
 // Only a simulated connection. The adapter has no access to the application.
@@ -61,7 +62,7 @@ export async function service(req, store) {
       if(entry && JSON.stringify(answers)!==JSON.stringify(entry.answers)) return json({error:'CONFLICT'},409)
       if(!entry) {
         entry = {
-          schemaVersion:1,id,number:id.slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),
+          schemaVersion:2,id,number:id.slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),
           answers, status:'pending', result:null, error:null
         }
         // Persist first. A calculation failure can be retried from the stored answers.

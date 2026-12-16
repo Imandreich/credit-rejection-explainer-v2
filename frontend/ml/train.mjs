@@ -11,17 +11,12 @@ const logistic = n => 1 / (1 + Math.exp(-n))
 const rows = []
 for (let i=0; i<16000; i++) {
   const income = 20000 + Math.round(random() * 200000)
-  const late = random() < .25 ? 'yes' : 'no'
   const f = features({
-    income, amount: 10000 + Math.round(income * 14 * random()), term: 6 + Math.round(54*random()),
-    expenses: Math.round(income * .85 * random()),
-    loans: random() < .25 ? 0 : Math.round(income * .58 * random()),
-    cards: random() < .45 ? 0 : Math.round(income * 2.8 * random()),
-    late, days: late === 'yes' ? 1 + Math.round(random()*100) : null,
+    income, amount: 10000 + Math.round(income * 24 * random()),
+    payment: 1000 + Math.round(income * .85 * random()),
     tenure: Math.round(84 * random()**2)
   })
-  const load = f.loans + f.principal + f.cards * .05
-  const label = random() < logistic(-3.85 + load * 4.1 + f.expenses * 2.8 + f.late * 2 + f.tenure * .92 + f.cards * .24)
+  const label = random() < logistic(-3.85 + f.payment * 7.6 + f.amount * .95 + f.tenure * .92)
   rows.push({x: [1, ...Object.values(f)], y: Number(label), keys: Object.keys(f)})
 }
 const w = new Array(rows[0].x.length).fill(0)
@@ -32,7 +27,7 @@ for (let epoch=0; epoch<100; epoch++) {
   }
 }
 const params = {
-  version: 'budget-logit-1', training:'synthetic', rows:rows.length,
+  version: 'budget-logit-2', training:'synthetic', rows:rows.length,
   intercept: +w[0].toFixed(7),
   weights:Object.fromEntries(rows[0].keys.map((k,i)=>[k,+w[i+1].toFixed(7)]))
 }

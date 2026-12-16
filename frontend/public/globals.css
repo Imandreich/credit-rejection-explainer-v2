@@ -131,12 +131,15 @@ input::placeholder{color:#8996a0}
 small,.field small,.form-panel .form-note,.fine-print{font-size:.91rem;line-height:1.5;color:var(--muted)}
 .field small{display:block;margin-top:8px}
 [role=alert]{color:#a43431!important}
-.radios{display:flex;gap:9px}
-.radios label{position:relative;flex:1;font-weight:450;margin:0}
-.radios input{position:absolute;opacity:0;width:100%;margin:0;cursor:pointer}
-.radios span{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;border:1px solid var(--line)}
-.radios input:checked+span{border-color:var(--accent);background:#e8f4f1;color:var(--deep);font-weight:570}
-.radios input:focus-visible+span{box-shadow:0 0 0 3px #0f7f7640}
+.contract-select{position:relative;min-height:56px;padding-block:12px;justify-content:space-between}
+.contract-select select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit;appearance:none}
+.contract-select .selected{color:var(--ink)}
+.progress button span,.icon-btn{flex-shrink:0}
+.review dd,.summary dd{flex-shrink:0;text-align:right}
+.review .product-row dd{white-space:normal;max-width:62%}
+.summary .product-row{display:block}
+.summary .product-row dd{margin-top:4px;white-space:normal;text-align:left}
+.form-panel h2:first-child{margin-top:0}
 .bottom-actions{margin-top:34px;gap:10px}
 .bottom-actions .btn{min-width:135px}
 .plain{gap:9px;font-size:.97rem;font-weight:500;color:var(--deep)}
@@ -315,8 +318,12 @@ dd{color:var(--ink);font-weight:520;white-space:nowrap}
   .bottom-actions .plain{font-size:.92rem}
   .row h3{font-size:1.03rem}
   .review dl,.summary dl{font-size:.94rem}
-  .review dd,.summary dd{white-space:normal;text-align:right}
-  .radios span{font-size:.96rem}
+  .review .product-row{display:block}
+  .review .product-row dd{margin-top:4px;max-width:none;text-align:left}
+  .review dl>div,.summary dl>div{flex-wrap:wrap;gap:3px 10px}
+  .review dt,.summary dt{flex:1 1 105px}
+  .bottom-actions{flex-wrap:wrap}
+  .bottom-actions .btn{flex-grow:1}
   .error-page .center{padding:36px 18px;gap:15px}
   .error-page h1{font-size:1.87rem}
   .center p{font-size:1rem}

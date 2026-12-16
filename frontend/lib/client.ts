@@ -3,16 +3,21 @@ import type {Answers,Entry} from './types'
 export const fmt = (n:number) => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)
 export const money = (n:number) => fmt(n)+' ₽'
 export const date = (d:string) => new Date(d).toLocaleDateString('ru-RU',{day:'numeric', month:'long',year:'numeric'})
+export const draftName = 'neyasno.draft.2'
+export const sections:{name:string,keys:(keyof Answers)[]}[] = [
+  {name:'Финансовое положение',keys:['income','tenure']},
+  {name:'Параметры отклонённой заявки',keys:['name_contract_type','amount','payment']}
+]
 export const fields = {
-  amount:'Сумма кредита', term:'Срок кредита', income:'Доход после вычета налогов',
-  expenses:'Обязательные расходы', loans:'Платежи по действующим кредитам',
-  cards:'Задолженность по кредитным картам', late:'Просрочки за последние 24 месяца',
-  days:'Самая долгая просрочка', tenure:'Стаж на текущем месте работы'
+  income:'Доход в месяц', tenure:'Стаж на последнем месте работы', name_contract_type:'Тип кредита',
+  amount:'Сумма кредита', payment:'Ежемесячный платёж'
+}
+export function label(a:Answers,k:keyof Answers){
+  return k==='amount' && a.name_contract_type==='Revolving loans'?'Кредитный лимит':fields[k]
 }
 export function displayed(a:Answers,k:keyof Answers){
-  if(k==='late')return choices[a.late]
-  if(k==='term'||k==='tenure')return fmt(a[k])+' мес.'
-  if(k==='days')return a.days ? a.days+' дн.' : '—'
+  if(k==='name_contract_type')return choices[a.name_contract_type]
+  if(k==='tenure')return fmt(a[k])+' мес.'
   return money(a[k])
 }
 export async function request<T>(suffix='',body?:unknown):Promise<T>{
@@ -34,11 +39,12 @@ export function download(entry:Entry) {
 
 export function saveCsv(entries:Entry[]) {
   // All fields originate from the server's closed, validated schema.
-  const keys=Object.keys(fields) as (keyof Answers)[]
+  const keys=Object.keys(fields)
+  if(entries.some(e=>'term' in e.answers)) keys.push('term','expenses','loans','cards','late','days')
   const header=['id','number','created_at',...keys,'status','level','score','model']
   const rows=entries.map(e=>{
     const r=e.result as (Entry['result'] & {score:number;model:string})|null
-    return [e.id,e.number,e.createdAt,...keys.map(k=>e.answers[k]),e.status,r?.level,r?.score,r?.model]
+    return [e.id,e.number,e.createdAt,...keys.map(k=>Reflect.get(e.answers,k)),e.status,r?.level,r?.score,r?.model]
   })
   const csv=[header,...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n')
   saveFile(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}),'neyasno.csv')
