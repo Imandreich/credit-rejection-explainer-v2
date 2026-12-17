@@ -2,7 +2,7 @@
 import {useEffect, useState} from 'react'
 import {CircleCheck, CloudOff, Download, History, LoaderCircle, Pencil, RefreshCw, FileText} from 'lucide-react'
 import type {Answers,Entry,HistoryItem,LegacyAnswers,Screen} from '../../lib/types'
-import {saveCsv, fmt, date, money, request, download, displayed, draftName, label, sections} from '../../lib/client'
+import {saveCsv, fmt, date, money, request, download, displayed, draftName, label, sections, visible, optionsFor} from '../../lib/client'
 
 function Loading(){return <main className="wrap content center" role="status"><LoaderCircle className="rotate"/>Загружаем данные…</main>}
 function Unreachable({missing}:{missing?:boolean}){
@@ -52,7 +52,7 @@ function edit(entry:Entry) {
   const draft='term' in a ? {income:a.income,tenure:a.tenure,amount:a.amount} : a
   const values=Object.fromEntries(Object.entries(draft).map(([k,v])=>[k,String(v??'')]))
   try {
-    sessionStorage.setItem(draftName,JSON.stringify({values,step:'term' in a?0:sections.length}))
+    sessionStorage.setItem(draftName,JSON.stringify({values,step:'income_type' in a ? sections.length : 0}))
   } catch { return false }
   location.assign('/anketa')
   return true
@@ -145,7 +145,7 @@ function Ready({entry,example}:{entry:Entry,example:boolean}){
           <div><dt>Платежи по кредитам</dt><dd>{money(a.loans)}</dd></div>
           <div><dt>Долг по картам</dt><dd>{money(a.cards)}</dd></div>
           <div><dt>Просрочки</dt><dd>{a.late==='yes'?a.days+' дн.':a.late==='no'?'Нет':'Не знаю'}</dd></div>
-        </dl>:<dl>{sections.flatMap(s=>s.keys).map(k=><div key={k} className={k==='name_contract_type'?'product-row':undefined}><dt>{label(a,k)}</dt><dd>{displayed(a,k)}</dd></div>)}</dl>}
+        </dl>:<dl>{sections.flatMap(s=>s.keys).filter(k=>Object.hasOwn(a,k) && visible(a,k)).map(k=><div key={k} className={optionsFor(k) ? 'product-row' : undefined}><dt>{label(a,k)}</dt><dd>{displayed(a,k)}</dd></div>)}</dl>}
         <button className="btn primary" onClick={()=>{if(!edit(entry))setUnavailable(true)}}><Pencil size={17}/>Изменить ответы</button>
         {unavailable&&<p role="alert">Включите хранение данных в браузере для переноса ответов.</p>}
         <button className="plain" onClick={()=>download(entry)}><Download size={17}/>Скачать JSON</button>

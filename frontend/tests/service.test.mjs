@@ -46,9 +46,11 @@ test('unavailable API returns 503, retry completes one saved report',async()=>{
   assert.deepEqual(await (await get('?id='+id)).json(),answer)
   assert.equal((await (await get()).json()).length,1)
 })
-test('five required fields and strict type validation',async()=>{
+test('required fields, category codes, amounts and boolean types',async()=>{
   const {post,files}=fixture()
-  for (const change of [...Object.keys(sample).map(k=>({[k]:null})),{income:-1},{tenure:1.2},{tenure:-1},{amount:0},{payment:0},{payment:3.5},{name_contract_type:'other'}]){
+  const required = ['income','tenure','name_contract_type','amount','payment','income_type','own_car','own_realty']
+  for (const change of [...required.map(k=>({[k]:null})),{income:-1},{tenure:1.2},{tenure:-1},{amount:0},{payment:0},{payment:3.5},{name_contract_type:'other'},
+    {income_type:'Unknown'},{occupation_type:'IT'},{organization_type:'Other '},{own_realty:'false'},{own_car:1},{goods_price:0},{goods_price:1.5}]){
     assert.equal((await post({id:crypto.randomUUID(),answers:{...sample,...change}})).status,422)
   }
   assert.equal(files.size,0)
@@ -57,13 +59,27 @@ test('revolving limit stored without legacy or extra fields',async()=>{
   const {post,get}=fixture()
   const answers={...sample,name_contract_type:'Revolving loans',tenure:0}
   const saved=await (await post({id:crypto.randomUUID(),answers:{...answers,term:24,loans:999}})).json()
-  assert.equal(saved.schemaVersion,2)
-  assert.deepEqual(saved.answers,answers)
+  assert.equal(saved.schemaVersion,3)
+  assert.deepEqual(saved.answers,{...answers,goods_price:null})
   assert.deepEqual(saved.result,predict(answers))
   const [item]=await (await get()).json()
   assert.equal(item.name_contract_type,answers.name_contract_type)
   assert.equal(item.amount,answers.amount)
   assert.ok(!('term' in item))
+})
+test('free-purpose credit and absent employment preserve explicit nulls',async()=>{
+  const {post}=fixture()
+  const answers={...sample,income_type:'Unemployed',occupation_type:null,organization_type:null,goods_price:null}
+  const saved=await (await post({id:crypto.randomUUID(),answers})).json()
+  assert.deepEqual(saved.answers,answers)
+})
+test('older clients can send five fields, newer forms require the extra selections',async()=>{
+  const {post}=fixture()
+  const answers={income:80000,tenure:10,name_contract_type:'Cash loans',amount:200000,payment:20000}
+  const saved=await (await post({id:crypto.randomUUID(),answers})).json()
+  assert.equal(saved.schemaVersion,2)
+  assert.deepEqual(saved.answers,answers)
+  assert.equal((await post({id:crypto.randomUUID(),schemaVersion:3,answers})).status,422)
 })
 test('old saved reports still support retry',async()=>{
   const {files,post}=fixture()

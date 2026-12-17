@@ -134,6 +134,13 @@ small,.field small,.form-panel .form-note,.fine-print{font-size:.91rem;line-heig
 .contract-select{position:relative;min-height:56px;padding-block:12px;justify-content:space-between}
 .contract-select select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit;appearance:none}
 .contract-select .selected{color:var(--ink)}
+.contract-select svg{flex:none}
+.contract-select span,.review dd,.summary dd{overflow-wrap:anywhere;hyphens:auto;min-width:0}
+@media(max-width:400px){
+  .input-box.contract-select{padding-inline:12px;gap:6px}
+}
+.contract-select span{pointer-events:none}
+.contract-select select{z-index:1}
 .progress button span,.icon-btn{flex-shrink:0}
 .review dd,.summary dd{flex-shrink:0;text-align:right}
 .review .product-row dd{white-space:normal;max-width:62%}

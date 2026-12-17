@@ -1,29 +1,51 @@
 'use client'
 import {useEffect, useRef, useState} from 'react'
 import {Check, ChevronDown, FilePenLine, LoaderCircle, Pencil} from 'lucide-react'
-import {choices, sample, validate} from '../../lib/schema.mjs'
-import {displayed, draftName, fields, label, request, sections} from '../../lib/client'
+import {sample, validate} from '../../lib/schema.mjs'
+import {displayed, draftName, fields, label, request, sections, optionsFor, visible} from '../../lib/client'
 import type {Answers, Entry} from '../../lib/types'
 
 type Key = keyof Answers
 type Draft = Partial<Record<Key,string>>
 type Errors = Partial<Record<Key,string>>
-const questions = {
+const questions:Record<Key,string> = {
   income:'Какой ежемесячный доход вы указали в заявке на кредит?',
+  income_type:'Какой источник дохода был основным на момент подачи заявки?',
+  occupation_type:'К какой категории относилась ваша профессия?',
+  organization_type:'В какой организации вы работали?',
+  own_car:'Был ли у вас в собственности автомобиль?',
+  own_realty:'Была ли у вас в собственности недвижимость?',
+  goods_price:'Сколько стоил товар, на который вы запрашивали кредит?',
   tenure:'Какой стаж у вас был на последнем месте работы на момент подачи заявки?',
   name_contract_type:'На какой тип кредита вы подали заявку?',
   amount:'Какую сумму кредита вы запрашивали?',
   payment:'Какой ежемесячный платёж банк предварительно рассчитал по этой заявке?'
 }
-const samples={income:'100 000',tenure:'18',amount:'500 000',payment:'20 000'}
+const samples:Draft={income:'100 000',tenure:'18',amount:'500 000',payment:'20 000',goods_price:'650 000'}
+const placeholders:Draft = {
+  income_type:'Выберите источник дохода',
+  occupation_type:'Выберите профессию',
+  organization_type:'Выберите тип организации',
+  name_contract_type:'Выберите тип кредита',
+  own_car:'Выберите ответ', own_realty:'Выберите ответ'
+}
+const hints:Draft = {
+  tenure:'Укажите полные месяцы. Если стажа не было, введите 0.',
+  goods_price:'Укажите полную цену до вычета первого взноса. Если кредит был на свободные цели, оставьте поле пустым.'
+}
 const reviewStep = sections.length
 function toDraft(a:Answers):Draft{
   return Object.fromEntries(Object.entries(a).map(([k,v])=>[k,String(v??'')]))
 }
 function toAnswers(d:Draft):Answers{
-  return Object.fromEntries(Object.keys(sample).map(k=>{
-    const v=d[k as Key]
-    return [k,k==='name_contract_type'?v:!v?null:Number(v)]
+  return Object.fromEntries((Object.keys(fields) as Key[]).map(k=>{
+    const v=d[k]
+    if ((k==='occupation_type'||k==='organization_type') && !v) {
+      return [k,v==='' ? null : undefined]
+    }
+    if (!v || (k==='goods_price' && d.name_contract_type!=='Cash loans')) return [k,null]
+    if (k==='own_car' || k==='own_realty') return [k,v==='true']
+    return [k,optionsFor(k) ? v : Number(v)]
   })) as Answers
 }
 function asInput(value?:string) {
@@ -66,8 +88,9 @@ export default function Questionnaire(){
   }
   const update=(k:Key,v:string)=>{
     id.current=''
-    setValues(prev=>({...prev,[k]:v}))
-    setErrors(e=>({...e,[k]:undefined}))
+    const clearPrice=k==='name_contract_type' && v==='Revolving loans'
+    setValues(prev=>({...prev,[k]:v,...(clearPrice ? {goods_price:''} : {})}))
+    setErrors(e=>({...e,[k]:undefined,...(clearPrice ? {goods_price:undefined} : {})}))
   }
   function changeNumber(key:Key,raw:string){
     const digits=raw.replace(/[\s\u00a0\u202f]/g,'')
@@ -97,7 +120,7 @@ export default function Questionnaire(){
     try{
       if(!id.current)id.current=crypto.randomUUID()
       try{sessionStorage.setItem(draftName,JSON.stringify({values,step,id:id.current}))}catch{}
-      const result=await request<Entry>('',{id:id.current,answers,simulateFailure:failure})
+      const result=await request<Entry>('',{id:id.current,schemaVersion:3,answers,simulateFailure:failure})
       try{sessionStorage.removeItem(draftName)}catch{}
       location.assign('/razbor?id='+encodeURIComponent(result.id))
     }catch(err){
@@ -121,29 +144,32 @@ export default function Questionnaire(){
         {!last&&<div className="bar"><span style={{width:((step+1)/sections.length)*100+'%'}}/></div>}
         <h2 tabIndex={-1} ref={title}>{last?'Проверка ответов':part.name}</h2>
         {last&&<p>Проверьте данные перед отправкой. Чтобы изменить ответ, нажмите на карандаш.</p>}
-        {!last&&part.keys.map(k=>{
+        {!last&&part.keys.filter(k=>visible(answers,k)).map(k=>{
+          const options=optionsFor(k)
+          const optional=k==='occupation_type'||k==='organization_type'
           const question=k==='amount'&&revolving?'Какой кредитный лимит вы запрашивали?':questions[k]
           return <div key={k} className="field">
             <label htmlFor={'field-'+k} aria-live={k==='amount'?'polite':undefined}>{question}</label>
-            <div className={'input-box '+(errors[k]?'invalid ':'')+(k==='name_contract_type'?'contract-select':'')}>
-              {k==='name_contract_type'?<>
-                <select id={'field-'+k} name={k} required value={values[k]||''} onChange={e=>update(k,e.target.value)} aria-invalid={Boolean(errors[k])} aria-describedby={'hint-'+k}>
-                  <option value="" disabled>Выберите тип кредита</option>
-                  {Object.entries(choices).map(([v,text])=><option key={v} value={v}>{text}</option>)}
+            <div className={'input-box '+(errors[k]?'invalid ':'')+(options?'contract-select':'')}>
+              {options?<>
+                <select id={'field-'+k} name={k} required={!optional} value={values[k]??'pending'} onChange={e=>update(k,e.target.value)} aria-invalid={Boolean(errors[k])} aria-describedby={'hint-'+k}>
+                  <option value="pending" disabled>{placeholders[k]}</option>
+                  {Object.entries(options).map(([v,text])=><option key={v} value={v}>{text}</option>)}
+                  {optional&&<option value="">Не применимо</option>}
                 </select>
-                <span aria-hidden="true" className={values[k]?'selected':''}>{choices[answers.name_contract_type]||'Выберите тип кредита'}</span>
+                <span aria-hidden="true" className={values[k]!==undefined?'selected':''}>{values[k]==='' && optional ? 'Не применимо' : options[values[k] || ''] || placeholders[k]}</span>
                 <ChevronDown size={20} aria-hidden="true"/>
               </>:<>
-                <input id={'field-'+k} type="text" name={k} required inputMode="numeric" autoComplete="off" maxLength={14} placeholder={samples[k]} value={asInput(values[k])} onChange={e=>changeNumber(k,e.target.value)} aria-invalid={Boolean(errors[k])} aria-describedby={'hint-'+k}/>
+                <input id={'field-'+k} type="text" name={k} required={k!=='goods_price'} inputMode="numeric" autoComplete="off" maxLength={14} placeholder={samples[k]} value={asInput(values[k])} onChange={e=>changeNumber(k,e.target.value)} aria-invalid={Boolean(errors[k])} aria-describedby={'hint-'+k}/>
                 <span>{k==='tenure'?'мес.':'₽'}</span>
               </>}
             </div>
-            <div id={'hint-'+k}>{errors[k]?<small role="alert">{errors[k]}</small>:k==='tenure'?<small>Укажите полные месяцы. Если стажа не было, введите 0.</small>:null}</div>
+            <div id={'hint-'+k}>{errors[k]?<small role="alert">{errors[k]}</small>:hints[k]?<small>{hints[k]}</small>:null}</div>
           </div>
         })}
         {last&&<div className="review">{sections.map((s,i)=><section key={s.name}>
           <div className="row"><h3>{s.name}</h3><button type="button" className="icon-btn" disabled={sending} onClick={()=>{setEditing(true);go(i)}} aria-label={'Изменить раздел «'+s.name+'»'}><Pencil size={17}/></button></div>
-          <dl>{s.keys.map(k=><div key={k} className={k==='name_contract_type'?'product-row':undefined}><dt>{label(answers,k)}</dt><dd>{displayed(answers,k)}</dd></div>)}</dl>
+          <dl>{s.keys.filter(k=>visible(answers,k)).map(k=><div key={k} className={optionsFor(k)?'product-row':undefined}><dt>{label(answers,k)}</dt><dd>{displayed(answers,k)}</dd></div>)}</dl>
         </section>)}</div>}
         {last&&<p className="form-note">Анкета сохранится в «Моих разборах».</p>}
         {issue&&<p role="alert" className="notice">{issue}</p>}

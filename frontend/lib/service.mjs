@@ -1,4 +1,4 @@
-import { normalize, validate, sample } from './schema.mjs'
+import { normalize, validate, sample, versionOf } from './schema.mjs'
 import { predict } from '../ml/predict.mjs'
 
 const validId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
@@ -56,13 +56,14 @@ export async function service(req, store) {
     if (data.retry === true) {
       if (!entry) return json({error:'NOT_FOUND'},404)
     } else {
-      const fields = validate(data.answers)
+      const schemaVersion = versionOf(data.answers ?? {})
+      const fields = validate(data.answers, data.schemaVersion === 3 ? 3 : schemaVersion)
       if(Object.keys(fields).length) return json({error:'INVALID',fields},422)
       const answers = normalize(data.answers)
       if(entry && JSON.stringify(answers)!==JSON.stringify(entry.answers)) return json({error:'CONFLICT'},409)
       if(!entry) {
         entry = {
-          schemaVersion:2,id,number:id.slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),
+          schemaVersion,id,number:id.slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),
           answers, status:'pending', result:null, error:null
         }
         // Persist first. A calculation failure can be retried from the stored answers.

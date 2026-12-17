@@ -1,24 +1,39 @@
-import {choices} from './schema.mjs'
+import {options} from './options.mjs'
 import type {Answers,Entry} from './types'
 export const fmt = (n:number) => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)
 export const money = (n:number) => fmt(n)+' ₽'
 export const date = (d:string) => new Date(d).toLocaleDateString('ru-RU',{day:'numeric', month:'long',year:'numeric'})
-export const draftName = 'neyasno.draft.2'
-export const sections:{name:string,keys:(keyof Answers)[]}[] = [
-  {name:'Финансовое положение',keys:['income','tenure']},
-  {name:'Параметры отклонённой заявки',keys:['name_contract_type','amount','payment']}
+export const draftName = 'neyasno.draft.3'
+type Key = keyof Answers
+export const sections:{name:string,keys:Key[]}[] = [
+  {name:'Финансовое положение', keys:['income','income_type']},
+  {name:'Работа и стаж', keys:['tenure','occupation_type','organization_type']},
+  {name:'Имущество', keys:['own_car','own_realty']},
+  {name:'Параметры кредита', keys:['name_contract_type','amount','payment','goods_price']}
 ]
 export const fields = {
-  income:'Доход в месяц', tenure:'Стаж на последнем месте работы', name_contract_type:'Тип кредита',
-  amount:'Сумма кредита', payment:'Ежемесячный платёж'
+  income:'Доход в месяц', income_type:'Источник дохода', tenure:'Стаж на последнем месте работы',
+  occupation_type:'Профессия', organization_type:'Тип организации',
+  own_car:'Автомобиль', own_realty:'Недвижимость', name_contract_type:'Тип кредита',
+  amount:'Сумма кредита', payment:'Ежемесячный платёж', goods_price:'Стоимость товара'
 }
-export function label(a:Answers,k:keyof Answers){
+export function optionsFor(key:Key):Record<string,string> | undefined {
+  return Object.hasOwn(options,key) ? options[key as keyof typeof options] : undefined
+}
+export function visible(a:Answers,key:Key) {
+  return key !== 'goods_price' || a.name_contract_type === 'Cash loans'
+}
+export function label(a:Answers,k:Key){
   return k==='amount' && a.name_contract_type==='Revolving loans'?'Кредитный лимит':fields[k]
 }
-export function displayed(a:Answers,k:keyof Answers){
-  if(k==='name_contract_type')return choices[a.name_contract_type]
-  if(k==='tenure')return fmt(a[k])+' мес.'
-  return money(a[k])
+export function displayed(a:Answers,k:Key){
+  const value = a[k]
+  if (value === null && (k === 'occupation_type' || k === 'organization_type')) return 'Не применимо'
+  if (value == null) return 'Не указано'
+  const list = optionsFor(k)
+  if (list) return list[String(value)] ?? 'Не указано'
+  if (k === 'tenure') return fmt(a[k]) + ' мес.'
+  return money(Number(value))
 }
 export async function request<T>(suffix='',body?:unknown):Promise<T>{
   const response = await fetch('/api/reports'+suffix,{

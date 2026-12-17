@@ -1,5 +1,12 @@
 export type Screen = 'home' | 'form' | 'guide' | 'history' | 'report' | 'sample' | 'failure'
+import type {incomeTypes, occupations, organizations} from './options.mjs'
 export type Answers = {
+  income_type: keyof typeof incomeTypes
+  occupation_type: keyof typeof occupations | null
+  organization_type: keyof typeof organizations | null
+  own_car: boolean
+  own_realty: boolean
+  goods_price: number | null
   income:number, tenure:number, name_contract_type:'Cash loans'|'Revolving loans', amount:number, payment:number
 }
 export type LegacyAnswers = {
