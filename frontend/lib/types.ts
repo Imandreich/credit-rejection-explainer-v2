@@ -17,6 +17,7 @@ export type Entry = {
   id:string,number:string,createdAt:string|null,
   status:'pending'|'ready'|'unavailable',
   answers:Answers | LegacyAnswers,
+  advice?:{source:'template'|'gigachat',factor:string,text:string,field:keyof Answers}
   result:{
     level:'high'|'medium'|'low',
     factors:{key:string,contribution:number}[]

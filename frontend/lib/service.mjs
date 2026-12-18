@@ -1,4 +1,5 @@
 import { normalize, validate, sample, versionOf } from './schema.mjs'
+import { makeAdvice } from './advice.mjs'
 import { predict } from '../ml/predict.mjs'
 
 const validId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
@@ -15,21 +16,27 @@ async function bankStub(unavailable) {
   return new Response(null,{status:unavailable ? 503 : 204})
 }
 
-async function analyze(entry, offline) {
+async function withAdvice(entry,compose) {
+  if (entry.status!=='ready' || entry.advice) return entry
+  const advice=await makeAdvice(entry,compose)
+  return {...entry,advice}
+}
+
+async function analyze(entry, offline, compose) {
   const bank = await bankStub(offline)
   if (!bank.ok) return {...entry,status:'unavailable',error:'BANK_UNAVAILABLE',result:null}
   const result = predict(entry.answers)
-  return {...entry,status:'ready',error:null,result}
+  return withAdvice({...entry,status:'ready',error:null,result},compose)
 }
 const respond = entry => json(entry, entry.status === 'unavailable' ? 503 : 200)
 
-export async function service(req, store) {
+export async function service(req, store, compose) {
   try {
     const query = new URL(req.url).searchParams
     if(req.method === 'GET') {
       if(query.has('demo')) {
         const entry = {id:'sample',number:'004213',createdAt:null,answers:sample}
-        return respond(await analyze(entry,query.get('demo')==='error'))
+        return respond(await analyze(entry,query.get('demo')==='error',compose))
       }
       if (!store) return json({error:'AUTH'},401)
       if(!query.has('id')) {
@@ -39,7 +46,7 @@ export async function service(req, store) {
       const id = query.get('id')
       if (!validId.test(id)) return json({error:'INVALID_ID'},400)
       const found = await store.get(id)
-      return found ? json(found) : json({error:'NOT_FOUND'},404)
+      return found ? json(await withAdvice(found,null)) : json({error:'NOT_FOUND'},404)
     }
     if (!store) return json({error:'AUTH'},401)
     if (req.method !== 'POST') return json({error:'METHOD'},405)
@@ -70,8 +77,8 @@ export async function service(req, store) {
         await store.put(entry)
       }
     }
-    if(entry.status==='ready') return json(entry)
-    const report = await analyze(entry, !data.retry && data.simulateFailure===true)
+    if(entry.status==='ready') return json(await withAdvice(entry,null))
+    const report = await analyze(entry, !data.retry && data.simulateFailure===true, compose)
     await store.put(report)
     return respond(report)
   } catch {
