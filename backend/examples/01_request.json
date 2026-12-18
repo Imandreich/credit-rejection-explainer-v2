@@ -1,0 +1,17 @@
+{
+  "id": "87470f58-01fc-49e9-9081-027f2faec760",
+  "schemaVersion": 3,
+  "answers": {
+    "income": 90000,
+    "tenure": 28,
+    "name_contract_type": "Cash loans",
+    "amount": 600000,
+    "payment": 42000,
+    "income_type": "Working",
+    "occupation_type": "IT staff",
+    "organization_type": "Bank",
+    "own_car": false,
+    "own_realty": true,
+    "goods_price": 750000
+  }
+}

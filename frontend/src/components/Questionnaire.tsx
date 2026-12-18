@@ -1,7 +1,7 @@
 'use client'
 import {useEffect, useRef, useState} from 'react'
-import {Check, ChevronDown, FilePenLine, LoaderCircle, Pencil} from 'lucide-react'
-import {sample, validate} from '../../lib/schema.mjs'
+import {Check, ChevronDown, LoaderCircle, Pencil} from 'lucide-react'
+import {validate} from '../../lib/schema.mjs'
 import {displayed, draftName, fields, label, request, sections, optionsFor, visible} from '../../lib/client'
 import type {Answers, Entry} from '../../lib/types'
 
@@ -56,7 +56,6 @@ export default function Questionnaire(){
   const [values,setValues]=useState<Draft>({})
   const [step,setStep]=useState(0)
   const [errors,setErrors]=useState<Errors>({})
-  const [failure,setFailure]=useState(false)
   const [ready,setReady]=useState(false)
   const [sending,setSending]=useState(false)
   const [issue,setIssue]=useState('')
@@ -64,8 +63,6 @@ export default function Questionnaire(){
   const id=useRef('')
   const title=useRef<HTMLHeadingElement>(null)
   useEffect(()=>{
-    const q=new URLSearchParams(location.search)
-    setFailure(q.get('scenario')==='offline')
     try{
       const data=JSON.parse(sessionStorage.getItem(draftName)||'null')
       if(data && data.values && Number.isInteger(data.step) && data.step>=0 && data.step<=reviewStep){
@@ -100,9 +97,6 @@ export default function Questionnaire(){
     }
     update(key,digits.replace(/^0+(?=\d)/,''))
   }
-  const fill=()=>{
-    id.current='';setEditing(false);setValues(toDraft(sample as Answers));go(reviewStep)
-  }
   async function submit(e:React.FormEvent){
     e.preventDefault()
     if(sending || !ready) return
@@ -120,7 +114,7 @@ export default function Questionnaire(){
     try{
       if(!id.current)id.current=crypto.randomUUID()
       try{sessionStorage.setItem(draftName,JSON.stringify({values,step,id:id.current}))}catch{}
-      const result=await request<Entry>('',{id:id.current,schemaVersion:3,answers,simulateFailure:failure})
+      const result=await request<Entry>('',{id:id.current,schemaVersion:3,answers})
       try{sessionStorage.removeItem(draftName)}catch{}
       location.assign('/razbor?id='+encodeURIComponent(result.id))
     }catch(err){
@@ -138,7 +132,7 @@ export default function Questionnaire(){
       </li></ol>
     </aside>
     <div>
-      {failure&&<div className="notice">После первого запроса ответы сохранятся. Чтобы получить разбор, нажмите «Повторить запрос».</div>}
+      <p className="fine-print">Используйте обезличенные сведения. Разбор не является решением банка.</p>
       <form className="panel form-panel" onSubmit={submit} noValidate>
         {!last&&<div className="step-marker">Раздел {step+1} из {sections.length}</div>}
         {!last&&<div className="bar"><span style={{width:((step+1)/sections.length)*100+'%'}}/></div>}
@@ -171,10 +165,9 @@ export default function Questionnaire(){
           <div className="row"><h3>{s.name}</h3><button type="button" className="icon-btn" disabled={sending} onClick={()=>{setEditing(true);go(i)}} aria-label={'Изменить раздел «'+s.name+'»'}><Pencil size={17}/></button></div>
           <dl>{s.keys.filter(k=>visible(answers,k)).map(k=><div key={k} className={optionsFor(k)?'product-row':undefined}><dt>{label(answers,k)}</dt><dd>{displayed(answers,k)}</dd></div>)}</dl>
         </section>)}</div>}
-        {last&&<p className="form-note">Анкета сохранится в «Моих разборах».</p>}
         {issue&&<p role="alert" className="notice">{issue}</p>}
         <div className="row bottom-actions">
-          {step>0?<button type="button" className="btn secondary" disabled={sending} onClick={()=>{go(step-1);setEditing(false)}}>Назад</button>:editing?<span/>:<button className="plain" type="button" onClick={fill}><FilePenLine size={17}/>Заполнить примером</button>}
+          {step>0?<button type="button" className="btn secondary" disabled={sending} onClick={()=>{go(step-1);setEditing(false)}}>Назад</button>:<span/>}
           <button type="submit" className="btn primary" disabled={!ready||sending}>{sending?<><LoaderCircle className="rotate" size={18}/>Отправляем</>:last?(issue?'Повторить запрос':'Получить разбор'):editing||step===reviewStep-1?'Проверить ответы':'Далее'}</button>
         </div>
       </form>

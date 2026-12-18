@@ -7,8 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test tests/service.test.mjs",
+    "start": "python ../run.py --open",
+    "test": "python ../run.py --test",
     "build": "node build.mjs"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-export type Screen = 'home' | 'form' | 'guide' | 'history' | 'report' | 'sample' | 'failure'
+export type Screen = 'home' | 'form' | 'guide' | 'report'
 import type {incomeTypes, occupations, organizations} from './options.mjs'
 export type Answers = {
   income_type: keyof typeof incomeTypes
@@ -18,8 +18,8 @@ export type Entry = {
   status:'pending'|'ready'|'unavailable',
   answers:Answers | LegacyAnswers,
   result:{
-    level:'high'|'medium'|'low',
-    factors:{key:string,contribution:number}[]
+    demo_only:true, model:string|null, decision:'approved'|'rejected'|null, summary:string,
+    advice?:{source:'gigachat'|'template',factor:string|null,text:string}
+    factors:{key:string,label:string,direction:'up'|'down',explanation:string}[]
   } | null
 }
-export type HistoryItem = Pick<Entry,'id'|'number'|'status'|'createdAt'> & {amount:number, term?:number, name_contract_type?:Answers['name_contract_type']}
