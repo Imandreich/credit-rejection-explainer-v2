@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sanitized GigaChat input (user-message JSON)",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350
+        },
+        "explanations": {
+          "type": "object",
+          "properties": {
+            "income": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "tenure": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "amount": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "payment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "goods_price": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "amount_income": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "payment_income": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "payment_amount": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            },
+            "amount_goods": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 3
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    {
+      "type": "object",
+      "properties": {
+        "factor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 350
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "factor",
+        "options"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
