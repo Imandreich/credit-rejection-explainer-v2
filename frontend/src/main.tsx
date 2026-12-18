@@ -14,21 +14,9 @@ const routes:Record<string,[Screen,string]>={
     "guide",
     "Как это работает — неясно"
   ],
-  "/moi-razbory": [
-    "history",
-    "Мои разборы — неясно"
-  ],
   "/razbor": [
     "report",
     "Результат разбора — неясно"
-  ],
-  "/primer": [
-    "sample",
-    "Пример разбора — неясно"
-  ],
-  "/primer/sboy": [
-    "failure",
-    "Ошибка связи — неясно"
   ]
 }
 const [screen,title]=routes[location.pathname.replace(/\/$/,'')||'/']||routes['/']

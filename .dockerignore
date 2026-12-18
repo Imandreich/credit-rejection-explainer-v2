@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.git
+.venv
+**/node_modules
+**/__pycache__
+data-v2

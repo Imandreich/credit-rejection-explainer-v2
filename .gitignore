@@ -229,3 +229,9 @@ frontend/dist/
 *.sqlite
 *.sqlite3
 
+
+# Runtime data and local deployments
+data-v2/
+.env.*
+!.env.example
+*.zip

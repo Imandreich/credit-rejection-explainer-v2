@@ -89,7 +89,6 @@ footer a:last-child:hover{color:var(--deep)}
 .panel{background:rgba(255,255,255,.82);border:1px solid #dae0e3;border-radius:22px;box-shadow:0 10px 40px #172e4306,0 1px 3px #16233403}
 .guide-head{max-width:810px;margin-bottom:50px}
 .guide-head p,.result-page .lead{max-width:36em;margin-top:20px;color:var(--text)}
-.result-page .lead{color:#b45309}
 .guide-layout,.result-layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(330px,1fr);align-items:start;gap:clamp(48px,7vw,110px)}
 .guide article{padding-top:35px;border-top:1px solid var(--line)}
 .guide h2,.form-panel h2,.center h2{font-size:2rem}
@@ -347,3 +346,14 @@ dd{color:var(--ink);font-weight:520;white-space:nowrap}
   .bottom-actions .btn{flex-grow:1}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.advice-panel{padding:24px;border:1px solid #d5e7db;border-radius:20px;background:#f0f8f2;margin:6px 0 24px}.advice-panel h2{color:#17643e}.advice-panel .advice-topic{font-size:.9rem;color:var(--muted);margin:8px 0 0}.advice-panel small{display:block;margin-top:14px}
+
+
+.decision-status,.result-page .factor-list .good{color:#b45309}
+.decision-status{font-weight:650}
+
+.result-page .lead{color:#b45309}
+
+/* Navigation has no shared reports link. */
+@media(max-width: 760px){.header-inner{grid-template-columns:1fr auto}.header-inner .menu{justify-self:end}}

@@ -1,0 +1,87 @@
+{
+  "scope": "offline educational benchmark; not suitable for real credit decisions",
+  "target": "Home Credit TARGET=1; not actual rejection label",
+  "seed": 42,
+  "split": {
+    "train": 215257,
+    "validation": 46127,
+    "test": 46127,
+    "test_positive_rate": 0.08073362672621241
+  },
+  "test_note": "Historical holdout on a dataset used in earlier experiments; not independent external validation.",
+  "selection_metric": "validation ROC-AUC",
+  "trial_count": 6,
+  "features": [
+    "AMT_INCOME_TOTAL",
+    "EMPLOYMENT_YEARS",
+    "NAME_CONTRACT_TYPE",
+    "AMT_CREDIT",
+    "AMT_ANNUITY",
+    "NAME_INCOME_TYPE",
+    "AMT_GOODS_PRICE",
+    "OCCUPATION_TYPE",
+    "ORGANIZATION_TYPE",
+    "FLAG_OWN_CAR",
+    "FLAG_OWN_REALTY",
+    "CREDIT_INCOME_RATIO",
+    "ANNUITY_INCOME_RATIO",
+    "ANNUITY_CREDIT_RATIO",
+    "CREDIT_GOODS_RATIO"
+  ],
+  "best_trial": {
+    "roc_auc": 0.6998849500267154,
+    "average_precision": 0.1752906998853806,
+    "brier_score": 0.0709431603395845,
+    "trial": 4,
+    "trees": 509,
+    "depth": 5,
+    "learning_rate": 0.10817402709833238,
+    "l2_leaf_reg": 1.0560019546113333,
+    "random_strength": 1.4637437686524606,
+    "border_count": 254
+  },
+  "fixed_parameters": {
+    "iterations": 800,
+    "loss_function": "Logloss",
+    "eval_metric": "AUC",
+    "random_seed": 42,
+    "thread_count": 6,
+    "verbose": false,
+    "allow_writing_files": false
+  },
+  "v1": {
+    "validation": {
+      "roc_auc": 0.6966444967351149,
+      "average_precision": 0.17498635072728955,
+      "brier_score": 0.07101151774979647
+    },
+    "test": {
+      "roc_auc": 0.6914467962552453,
+      "average_precision": 0.16761129362268412,
+      "brier_score": 0.07124966166806056
+    }
+  },
+  "v2": {
+    "validation": {
+      "roc_auc": 0.6998849500267154,
+      "average_precision": 0.1752906998853806,
+      "brier_score": 0.0709431603395845
+    },
+    "test": {
+      "roc_auc": 0.6971867117046543,
+      "average_precision": 0.17077742021790232,
+      "brier_score": 0.0710938006258055
+    }
+  },
+  "calibrated": false,
+  "versions": {
+    "catboost": "1.2.8",
+    "optuna": "5.1.0",
+    "sklearn": "1.8.0",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5"
+  },
+  "dataset_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "baseline_sha256": "6ecd81eb637875bac84e16bea6b31f902ba95a39091e83a3cc15da53d1c0154b",
+  "model_sha256": "5200ea1494eb0895cd386f87b285fa621a607157b403765e65150f71c920fbd9"
+}
