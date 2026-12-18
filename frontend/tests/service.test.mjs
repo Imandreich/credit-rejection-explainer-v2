@@ -187,3 +187,17 @@ test('connection refused preserves answers and supports retry',async()=>{
   } finally {process.env.ML_SERVICE_URL=url}
   checkSafe((await (await post({id,retry:true})).json()).result)
 })
+
+test('health checks and internal rejection of extra attributes',async()=>{
+  const web=await fetch('http://127.0.0.1:'+process.env.PORT+'/healthz')
+  assert.equal(web.status,200)
+  assert.equal(await web.text(),'ok')
+  const health=await fetch(process.env.ML_SERVICE_URL+'/health')
+  assert.equal(health.status,200)
+  assert.deepEqual(await health.json(),{status:'ok'})
+  const unauthorizedFields=await fetch(process.env.ML_SERVICE_URL+'/v1/predict',{
+    method:'POST',headers:{'Content-Type':'application/json','X-Internal-Token':process.env.ML_INTERNAL_TOKEN},
+    body:JSON.stringify({...toApplication(sample),CODE_GENDER:'X',CNT_CHILDREN:4,DAYS_BIRTH:-1000})
+  })
+  assert.equal(unauthorizedFields.status,422)
+})
