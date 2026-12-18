@@ -28,6 +28,9 @@ for (let epoch=0; epoch<100; epoch++) {
 }
 const params = {
   version: 'budget-logit-2', training:'synthetic', rows:rows.length,
+  means: Object.fromEntries(rows[0].keys.map((key,i)=>[
+    key, rows.reduce((sum,row)=>sum+row.x[i+1],0)/rows.length
+  ])),
   intercept: +w[0].toFixed(7),
   weights:Object.fromEntries(rows[0].keys.map((k,i)=>[k,+w[i+1].toFixed(7)]))
 }
