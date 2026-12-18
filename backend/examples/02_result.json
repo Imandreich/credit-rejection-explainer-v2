@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 3,
+  "id": "87470f58-01fc-49e9-9081-027f2faec760",
+  "number": "87470F58",
+  "createdAt": "2026-12-18T14:24:55.693Z",
+  "answers": {
+    "income": 90000,
+    "tenure": 28,
+    "name_contract_type": "Cash loans",
+    "amount": 600000,
+    "payment": 42000,
+    "income_type": "Working",
+    "occupation_type": "IT staff",
+    "organization_type": "Bank",
+    "own_car": false,
+    "own_realty": true,
+    "goods_price": 750000
+  },
+  "status": "ready",
+  "result": {
+    "demo_only": true,
+    "model": "catboost-v2",
+    "decision": null,
+    "summary": "Оценочная модель определила риск трудностей с выплатами ниже базового уровня.",
+    "factors": [
+      {
+        "key": "payment_amount",
+        "label": "Платёж относительно суммы кредита",
+        "direction": "down",
+        "explanation": "Платёж 42 000 ₽ составляет 7% от суммы 600 000 ₽. Показатель описывает долю платежа в запрошенной сумме."
+      },
+      {
+        "key": "payment_income",
+        "label": "Платёж относительно дохода",
+        "direction": "up",
+        "explanation": "Платёж 42 000 ₽ составляет 46,67% указанного дохода за месяц."
+      },
+      {
+        "key": "amount_income",
+        "label": "Сумма относительно дохода",
+        "direction": "down",
+        "explanation": "Сумма кредита составляет 6,67 месячных доходов по анкете."
+      }
+    ]
+  },
+  "error": null
+}
