@@ -370,5 +370,137 @@
         "explanations": "preserve_model_text"
       }
     }
+  ],
+  "recommendation_cases": [
+    {
+      "name": "approved selection",
+      "factors": [
+        {
+          "key": "amount",
+          "direction": "up"
+        },
+        {
+          "key": "income",
+          "direction": "down"
+        }
+      ],
+      "model_response": {
+        "selections": {
+          "amount": "compare"
+        }
+      },
+      "expected": [
+        {
+          "key": "amount",
+          "text": "Сравните условия для той суммы, которая нужна для покупки."
+        }
+      ]
+    },
+    {
+      "name": "local fallback on unexpected factor",
+      "factors": [
+        {
+          "key": "amount",
+          "direction": "up"
+        },
+        {
+          "key": "income",
+          "direction": "down"
+        }
+      ],
+      "model_response": {
+        "selections": {
+          "amount": "compare",
+          "income": "compare"
+        }
+      },
+      "expected": [
+        {
+          "key": "amount",
+          "text": "Проверьте, правильно ли указана запрошенная сумма."
+        }
+      ]
+    },
+    {
+      "name": "local fallback on unknown recommendation",
+      "factors": [
+        {
+          "key": "amount",
+          "direction": "up"
+        },
+        {
+          "key": "income",
+          "direction": "down"
+        }
+      ],
+      "model_response": {
+        "selections": {
+          "amount": "guaranteed_approval"
+        }
+      },
+      "expected": [
+        {
+          "key": "amount",
+          "text": "Проверьте, правильно ли указана запрошенная сумма."
+        }
+      ]
+    },
+    {
+      "name": "local fallback on provider failure",
+      "factors": [
+        {
+          "key": "amount",
+          "direction": "up"
+        },
+        {
+          "key": "income",
+          "direction": "down"
+        }
+      ],
+      "provider_failure": true,
+      "expected": [
+        {
+          "key": "amount",
+          "text": "Проверьте, правильно ли указана запрошенная сумма."
+        }
+      ]
+    },
+    {
+      "name": "no risk-raising factors, no API call",
+      "factors": [
+        {
+          "key": "income",
+          "direction": "down"
+        }
+      ],
+      "model_response": null,
+      "expected": []
+    },
+    {
+      "name": "no advice for unknown factor",
+      "factors": [
+        {
+          "key": "unknown",
+          "direction": "up"
+        }
+      ],
+      "model_response": null,
+      "expected": []
+    },
+    {
+      "name": "no advice for contradictory duplicate",
+      "factors": [
+        {
+          "key": "amount",
+          "direction": "up"
+        },
+        {
+          "key": "amount",
+          "direction": "down"
+        }
+      ],
+      "model_response": null,
+      "expected": []
+    }
   ]
 }

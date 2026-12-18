@@ -1,29 +1,58 @@
 {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "properties": {
-    "summary": {
-      "type": "string"
-    },
-    "explanations": {
-      "type": "object",
-      "properties": {
-        "amount": {
-          "type": "string"
-        },
-        "income": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "amount",
-        "income"
-      ],
-      "additionalProperties": false
-    }
-  },
   "required": [
     "summary",
     "explanations"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "explanations": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "income": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenure": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goods_price": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount_income": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payment_income": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payment_amount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount_goods": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
 }
