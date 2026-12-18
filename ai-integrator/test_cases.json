@@ -1,209 +1,374 @@
 {
-  "version": 1,
-  "usage": "Synthetic QA cases. Structural validation alone is not sufficient; the server checks each factor and direction.",
+  "source": "frontend/tests/gigachat.test.mjs",
   "cases": [
     {
-      "id": "explanation-two-directions",
-      "mode": "explanation",
+      "source_test": "OAuth cache and minimal disclosure, both generated texts reach the client unchanged",
       "input": {
         "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "Доля ежемесячного платежа в месячном доходе. В этой заявке данный показатель повысил оценку риска.",
-          "tenure": "Продолжительность работы на последнем месте работы. В этой заявке данный показатель снизил оценку риска."
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
         }
       },
-      "response": {
-        "summary": "По оценочной модели риск трудностей с выплатами выше базового уровня.",
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "В этой заявке соотношение ежемесячного платежа и дохода повысило риск трудностей с выплатами.",
-          "tenure": "Продолжительность работы на последнем месте снизила оценку риска в этой заявке."
+          "amount": "В этой заявке запрошенная сумма увеличила риск трудностей с выплатами.",
+          "income": "Указанный в анкете доход снизил оценку риска."
         }
       },
-      "expected": "accept"
+      "expected": "accept_verbatim"
     },
     {
-      "id": "explanation-above-summary-only-retry",
-      "mode": "explanation",
-      "input": {
-        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня."
-      },
-      "response": {
-        "summary": "По оценочной модели риск трудностей с выплатами выше базового уровня."
-      },
-      "expected": "accept"
-    },
-    {
-      "id": "explanation-same-baseline",
-      "mode": "explanation",
-      "input": {
-        "summary": "Оценочная модель определила риск трудностей с выплатами на базовом уровне."
-      },
-      "response": {
-        "summary": "Оценочная модель определила риск трудностей с выплатами на базовом уровне."
-      },
-      "expected": "accept"
-    },
-    {
-      "id": "explanation-below-baseline",
-      "mode": "explanation",
-      "input": {
-        "summary": "Оценочная модель определила риск трудностей с выплатами ниже базового уровня."
-      },
-      "response": {
-        "summary": "Оценочная модель определила риск трудностей с выплатами ниже базового уровня."
-      },
-      "expected": "accept"
-    },
-    {
-      "id": "explanation-wrong-direction",
-      "mode": "explanation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
         "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "Доля ежемесячного платежа в месячном доходе. В этой заявке данный показатель повысил оценку риска.",
-          "tenure": "Продолжительность работы на последнем месте работы. В этой заявке данный показатель снизил оценку риска."
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
         }
       },
-      "response": {
-        "summary": "По оценочной модели риск трудностей с выплатами выше базового уровня.",
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "Соотношение ежемесячного платежа и дохода снизило риск в этой заявке.",
-          "tenure": "Продолжительность работы на последнем месте снизила оценку риска в этой заявке."
+          "amount": "Запрошенная сумма снизила риск.",
+          "income": "Указанный в анкете доход снизил оценку риска."
         }
       },
-      "expected": "retry_or_fallback",
-      "reject_fields": [
-        "payment_income"
-      ]
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "explanation-wrong-baseline",
-      "mode": "explanation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
         "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "Доля ежемесячного платежа в месячном доходе. В этой заявке данный показатель повысил оценку риска.",
-          "tenure": "Продолжительность работы на последнем месте работы. В этой заявке данный показатель снизил оценку риска."
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
         }
       },
-      "response": {
-        "summary": "Оценочная модель определила риск трудностей с выплатами ниже базового уровня.",
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "В этой заявке соотношение ежемесячного платежа и дохода повысило риск трудностей с выплатами.",
-          "tenure": "Продолжительность работы на последнем месте снизила оценку риска в этой заявке."
+          "amount": "Запрошенная сумма не повысила риск.",
+          "income": "Указанный в анкете доход снизил оценку риска."
         }
       },
-      "expected": "retry_or_fallback",
-      "reject_fields": [
-        "summary"
-      ]
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "explanation-new-reason",
-      "mode": "explanation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
         "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "Доля ежемесячного платежа в месячном доходе. В этой заявке данный показатель повысил оценку риска.",
-          "tenure": "Продолжительность работы на последнем месте работы. В этой заявке данный показатель снизил оценку риска."
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
         }
       },
-      "response": {
-        "summary": "По оценочной модели риск трудностей с выплатами выше базового уровня.",
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "В этой заявке соотношение ежемесячного платежа и дохода повысило риск трудностей с выплатами.",
-          "tenure": "Продолжительность работы на последнем месте снизила оценку риска в этой заявке.",
-          "income": "Доход повысил оценку риска в этой заявке."
+          "amount": "Запрошенная сумма повысила риск и снизила риск.",
+          "income": "Указанный в анкете доход снизил оценку риска."
         }
       },
-      "expected": "retry_or_fallback"
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "explanation-claimed-threshold",
-      "mode": "explanation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
         "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "Доля ежемесячного платежа в месячном доходе. В этой заявке данный показатель повысил оценку риска.",
-          "tenure": "Продолжительность работы на последнем месте работы. В этой заявке данный показатель снизил оценку риска."
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
         }
       },
-      "response": {
-        "summary": "По оценочной модели риск трудностей с выплатами выше базового уровня.",
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
         "explanations": {
-          "payment_income": "В этой заявке соотношение ежемесячного платежа и дохода повысило риск трудностей с выплатами.",
-          "tenure": "Стаж ниже порога 6 месяцев, поэтому банк отказал."
+          "amount": "Увеличьте сумму кредита. Сумма повысила риск.",
+          "income": "Указанный в анкете доход снизил оценку риска."
         }
       },
-      "expected": "retry_or_fallback",
-      "reject_fields": [
-        "tenure"
-      ]
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "recommendation-valid",
-      "mode": "recommendation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
-        "factor": "Платёж относительно дохода",
-        "options": [
-          "Проверьте, достаточно ли средств остаётся после ежемесячного платежа на обязательные расходы.",
-          "Сопоставьте будущий платёж с регулярными доходами и обязательными расходами."
-        ]
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
       },
-      "response": {
-        "index": 1
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма повысила риск из-за возраста.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
       },
-      "expected": "accept"
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "recommendation-index-out-of-range",
-      "mode": "recommendation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
-        "factor": "Платёж относительно дохода",
-        "options": [
-          "Проверьте, достаточно ли средств остаётся после ежемесячного платежа на обязательные расходы.",
-          "Сопоставьте будущий платёж с регулярными доходами и обязательными расходами."
-        ]
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
       },
-      "response": {
-        "index": 2
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма и кредитная история повысили риск.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
       },
-      "expected": "fallback_first_option"
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "recommendation-free-text",
-      "mode": "recommendation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
-        "factor": "Платёж относительно дохода",
-        "options": [
-          "Проверьте, достаточно ли средств остаётся после ежемесячного платежа на обязательные расходы.",
-          "Сопоставьте будущий платёж с регулярными доходами и обязательными расходами."
-        ]
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
       },
-      "response": {
-        "index": 0,
-        "text": "Вам точно одобрят кредит."
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Доход и сумма кредита повысили риск.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
       },
-      "expected": "fallback_first_option"
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "recommendation-provider-timeout",
-      "mode": "recommendation",
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
       "input": {
-        "factor": "Платёж относительно дохода",
-        "options": [
-          "Проверьте, достаточно ли средств остаётся после ежемесячного платежа на обязательные расходы.",
-          "Сопоставьте будущий платёж с регулярными доходами и обязательными расходами."
-        ]
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
       },
-      "provider_error": "timeout",
-      "expected": "fallback_first_option"
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма повысила риск. Порог равен 50000.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
     },
     {
-      "id": "recommendation-no-positive-factors",
-      "mode": "recommendation",
-      "precondition": "Нет доступного фактора с направлением up",
-      "expected": "neutral_local_option_no_api_call"
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма повысила риск. Внутренний порог равен ста тысячам.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
+    },
+    {
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Сумма повысила риск. Измените сумму кредита.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
+    },
+    {
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Сумма повысила риск по SHAP.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
+    },
+    {
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Сумма повысила риск. Банк отказал.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
+    },
+    {
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Сумма повысила риск. Есть просрочки.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
+    },
+    {
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Сумма повысила риск. У вас нет работы.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
+    },
+    {
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Сумма повысила риск на 3%.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "amount": "local_fallback",
+        "income": "preserve_model_text",
+        "summary": "preserve_model_text"
+      }
+    },
+    {
+      "source_test": "wrong sign, invented reasons, instructions, leaks and old a/b protocol fail closed",
+      "input": {
+        "summary": "Оценочная модель определила риск трудностей с выплатами выше базового уровня.",
+        "explanations": {
+          "amount": "Запрошенная сумма кредита. В этой заявке данный показатель повысил оценку риска.",
+          "income": "Доход, указанный в анкете, за месяц. В этой заявке данный показатель снизил оценку риска."
+        }
+      },
+      "model_response": {
+        "summary": "Оценочная модель показала, что риск трудностей с выплатами ниже базового уровня.",
+        "explanations": {
+          "amount": "В этой заявке запрошенная сумма увеличила риск трудностей с выплатами.",
+          "income": "Указанный в анкете доход снизил оценку риска."
+        }
+      },
+      "expected": {
+        "summary": "local_fallback",
+        "explanations": "preserve_model_text"
+      }
     }
   ]
 }

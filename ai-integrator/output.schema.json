@@ -1,89 +1,29 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "GigaChat response (before consistency checks)",
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "summary": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 350
-        },
-        "explanations": {
-          "type": "object",
-          "properties": {
-            "income": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "tenure": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "amount": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "payment": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "goods_price": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "amount_income": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "payment_income": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "payment_amount": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            },
-            "amount_goods": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 350
-            }
-          },
-          "required": [],
-          "additionalProperties": false,
-          "minProperties": 1,
-          "maxProperties": 3
-        }
-      },
-      "required": [],
-      "additionalProperties": false,
-      "minProperties": 1
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string"
     },
-    {
+    "explanations": {
       "type": "object",
       "properties": {
-        "index": {
-          "type": "integer",
-          "enum": [
-            0,
-            1
-          ]
+        "amount": {
+          "type": "string"
+        },
+        "income": {
+          "type": "string"
         }
       },
       "required": [
-        "index"
+        "amount",
+        "income"
       ],
       "additionalProperties": false
     }
-  ]
+  },
+  "required": [
+    "summary",
+    "explanations"
+  ],
+  "additionalProperties": false
 }
