@@ -192,6 +192,13 @@ dd{color:var(--ink);font-weight:520;white-space:nowrap}
 .factor-list .fine-print{font-size:.94rem;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);margin:0}
 .fine-print a{font-size:inherit}
 .factor-list .unknown{margin:0 0 22px}
+.factor-list .advice{background:#e8f5f1;border:1px solid #bee1d7;border-radius:20px;margin:6px 0 28px;padding:clamp(20px,2.1vw,30px)}
+.advice-title,.advice .text-link{display:flex;align-items:center;gap:10px}
+.advice-title svg,.advice-topic{color:var(--deep)}
+.advice-topic{font-size:.94rem;font-weight:550;margin-top:18px}
+.factor-list .advice p{margin-top:5px;line-height:1.55}
+.advice small{display:block;margin-top:12px}
+.advice .text-link{margin-top:18px;text-align:left;min-height:32px}
 .summary>p{font-size:.94rem;margin-top:7px}
 .summary dl{margin:21px 0 19px;font-size:.96rem}
 .summary summary{font-size:.96rem;padding:15px 0;color:var(--deep)}
