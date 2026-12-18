@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none" role="img" aria-label="Заполните анкету">
+  <g stroke="#111B2B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 105H24a9 9 0 0 1-9-9V20a9 9 0 0 1 9-9h54l17 17v30"/>
+    <path d="M78 11v12a5 5 0 0 0 5 5h12"/>
+    <path d="M45 37h30M45 56h30M45 75h18"/>
+    <g stroke="#33795E" stroke-width="3.8">
+      <path d="m25 36 5 5 8-10M25 55l5 5 8-10M25 74l5 5 8-10"/>
+    </g>
+    <path fill="#E5F0E9" d="m59 111 5-18 37-45a6 6 0 0 1 9 8l-37 45-14 10Z"/>
+    <path d="m64 93 9 8m22-46 9 8"/>
+  </g>
+</svg>

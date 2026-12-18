@@ -8,7 +8,9 @@ const uri=async (filename,mime)=>'data:'+mime+';base64,'+(await readFile('public
 const assets={
   '/favicon.svg':await uri('favicon.svg','image/svg+xml'),
   '/apple-tree.jpg':await uri('apple-tree.jpg','image/jpeg'),
-  '/steps.webp':await uri('steps.webp','image/webp'),
+  '/01-application.svg':await uri('01-application.svg','image/svg+xml'),
+  '/02-analysis.svg':await uri('02-analysis.svg','image/svg+xml'),
+  '/03-report.svg':await uri('03-report.svg','image/svg+xml'),
   '/onest.ttf':await uri('onest.ttf','font/ttf')
 }
 const code=await esbuild.build({

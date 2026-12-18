@@ -62,9 +62,10 @@ nav a[aria-current]:after{content:"";position:absolute;height:2px;bottom:4px;bac
 .text-link:hover,.plain:hover{color:var(--ink);text-decoration-color:var(--ink)}
 .steps{margin-top:40px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,70px)}
 .steps li{display:flex;align-items:flex-start;gap:clamp(12px,1.12vw,20px)}
-.spot{display:block;width:87px;height:84px;flex:none;background:url('/steps.webp') no-repeat;background-size:387% auto;background-position:4% 52%;mix-blend-mode:multiply}
-.spot-1{background-position:49% 52%}
-.spot-2{background-position:93% 52%}
+.spot{display:block;width:87px;height:84px;flex:none;background-repeat:no-repeat;background-size:contain;background-position:center}
+.spot-0{background-image:url('/01-application.svg')}
+.spot-1{background-image:url('/02-analysis.svg')}
+.spot-2{background-image:url('/03-report.svg')}
 .steps .spot{margin-top:-10px;margin-left:-7px}
 .steps p,.guide p,.factor-list p,.form-panel>p,.center p,.summary p{color:var(--muted);letter-spacing:-.012em}
 .steps p{margin-top:9px;line-height:1.55;text-wrap:pretty}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none" role="img" aria-label="Получите разбор">
+  <g stroke="#111B2B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M61 105H26a9 9 0 0 1-9-9V23a9 9 0 0 1 9-9h51l18 18v39"/>
+    <path d="M77 14v13a5 5 0 0 0 5 5h13M32 44h43M32 61h30"/>
+    <circle cx="88" cy="90" r="22" fill="#E5F0E9"/>
+    <path d="m77 90 8 8 14-16" stroke="#33795E" stroke-width="4"/>
+  </g>
+</svg>
