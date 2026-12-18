@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process'
 import { service,summary } from './lib/service.mjs'
 
 const root=fileURLToPath(new URL('.',import.meta.url))
+try { process.loadEnvFile(join(root,'.env')) }
+catch (error) { if (error.code !== 'ENOENT') throw error }
 const data=resolve(root,process.env.NEYASNO_DATA_DIR||'data')
 await mkdir(data,{recursive:true})
 const store={
