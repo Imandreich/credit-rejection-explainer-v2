@@ -143,7 +143,7 @@ export default function Questionnaire(){
         {!last&&<div className="step-marker">Раздел {step+1} из {sections.length}</div>}
         {!last&&<div className="bar"><span style={{width:((step+1)/sections.length)*100+'%'}}/></div>}
         <h2 tabIndex={-1} ref={title}>{last?'Проверка ответов':part.name}</h2>
-        {last&&<p>Проверьте данные перед отправкой. Чтобы изменить ответ, нажмите на карандаш.</p>}
+        {last&&<p>Проверьте данные перед отправкой. Чтобы изменить ответ, нажмите на карандаш. Для подсказки сервис может передать в GigaChat название фактора без ваших ответов и сумм.</p>}
         {!last&&part.keys.filter(k=>visible(answers,k)).map(k=>{
           const options=optionsFor(k)
           const optional=k==='occupation_type'||k==='organization_type'

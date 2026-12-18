@@ -1,6 +1,6 @@
 'use client'
 import {useEffect, useState} from 'react'
-import {CircleCheck, CloudOff, Download, History, LoaderCircle, Pencil, RefreshCw, FileText} from 'lucide-react'
+import {Lightbulb, ArrowRight, CircleCheck, CloudOff, Download, History, LoaderCircle, Pencil, RefreshCw, FileText} from 'lucide-react'
 import type {Answers,Entry,HistoryItem,LegacyAnswers,Screen} from '../../lib/types'
 import {saveCsv, fmt, date, money, request, download, displayed, draftName, label, sections, visible, optionsFor} from '../../lib/client'
 
@@ -47,12 +47,12 @@ export function Reports(){
   </main>
 }
 
-function edit(entry:Entry) {
+function edit(entry:Entry, section?:number) {
   const a=entry.answers
   const draft='term' in a ? {income:a.income,tenure:a.tenure,amount:a.amount} : a
   const values=Object.fromEntries(Object.entries(draft).map(([k,v])=>[k,String(v??'')]))
   try {
-    sessionStorage.setItem(draftName,JSON.stringify({values,step:'income_type' in a ? sections.length : 0}))
+    sessionStorage.setItem(draftName,JSON.stringify({values,step:'income_type' in a ? (section ?? sections.length) : 0}))
   } catch { return false }
   location.assign('/anketa')
   return true
@@ -131,6 +131,21 @@ function Ready({entry,example}:{entry:Entry,example:boolean}){
           return <section key={key}><h2>{name}</h2><p>{desc}</p></section>
         })}
         {'late' in a&&a.late==='unknown'&&<p className="unknown">Вы выбрали «Не знаю», поэтому просрочки не влияют на оценку.</p>}
+        {entry.advice && <section className="advice" aria-labelledby="advice-title">
+          <div className="advice-title">
+            <Lightbulb aria-hidden="true" size={24}/>
+            <h2 id="advice-title">Что можно сделать</h2>
+          </div>
+          <div className="advice-topic">{entry.advice.factor}{entry.advice.source==='gigachat' && ' · GigaChat'}</div>
+          <p>{entry.advice.text}</p>
+          <small>Решение по заявке принимает банк. Совет не гарантирует одобрения.</small>
+          {'income_type' in a && <button className="text-link" onClick={()=>{
+            const section=entry.advice!.field
+            const step=sections.findIndex(s=>s.keys.includes(section))
+            if(!edit(entry,step>=0?step:undefined))setUnavailable(true)
+          }}>Проверить другой вариант <ArrowRight size={17} aria-hidden="true"/></button>}
+          {unavailable&&<p role="alert">Включите хранение данных в браузере для переноса ответов.</p>}
+        </section>}
         <p className="fine-print"><a className="text-link" href="/kak-eto-rabotaet">Как работает разбор</a></p>
       </div>
       <aside className="panel summary">
@@ -147,7 +162,7 @@ function Ready({entry,example}:{entry:Entry,example:boolean}){
           <div><dt>Просрочки</dt><dd>{a.late==='yes'?a.days+' дн.':a.late==='no'?'Нет':'Не знаю'}</dd></div>
         </dl>:<dl>{sections.flatMap(s=>s.keys).filter(k=>Object.hasOwn(a,k) && visible(a,k)).map(k=><div key={k} className={optionsFor(k) ? 'product-row' : undefined}><dt>{label(a,k)}</dt><dd>{displayed(a,k)}</dd></div>)}</dl>}
         <button className="btn primary" onClick={()=>{if(!edit(entry))setUnavailable(true)}}><Pencil size={17}/>Изменить ответы</button>
-        {unavailable&&<p role="alert">Включите хранение данных в браузере для переноса ответов.</p>}
+        {unavailable&&!entry.advice&&<p role="alert">Включите хранение данных в браузере для переноса ответов.</p>}
         <button className="plain" onClick={()=>download(entry)}><Download size={17}/>Скачать JSON</button>
       </aside>
     </div>
